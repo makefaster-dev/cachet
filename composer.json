@@ -37,7 +37,7 @@
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
-            "@php artisan vendor:publish --tag=cachet-assets --ansi --force",
+            "@php artisan cachet:publish-vite-manifest --ansi",
             "@php artisan filament:assets --ansi"
         ],
         "post-root-package-install": [
