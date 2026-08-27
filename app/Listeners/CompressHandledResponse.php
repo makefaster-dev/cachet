@@ -1,9 +1,8 @@
 <?php
 
-namespace App\Http\Middleware;
+namespace App\Listeners;
 
-use Closure;
-use Illuminate\Http\Request;
+use Illuminate\Foundation\Http\Events\RequestHandled;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -13,8 +12,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * no upstream server has already applied a content encoding. Status pages are
  * frequently deployed behind minimal web servers with no compression
  * configured, and the uncompressed HTML document then gates first paint.
+ *
+ * This runs on RequestHandled rather than as middleware so packages that
+ * rewrite the outgoing HTML on the same event (Livewire injects its script
+ * tags this way) see the uncompressed document first: application listeners
+ * are registered after package listeners, so this one runs last.
  */
-class CompressResponse
+class CompressHandledResponse
 {
     private const MIN_BYTES = 1024;
 
@@ -32,35 +36,34 @@ class CompressResponse
         'image/svg+xml',
     ];
 
-    public function handle(Request $request, Closure $next): Response
+    public function handle(RequestHandled $event): void
     {
-        $response = $next($request);
+        $request = $event->request;
+        $response = $event->response;
 
         if (! $this->shouldCompress($request, $response)) {
-            return $response;
+            return;
         }
 
         $content = $response->getContent();
 
         if ($content === false || strlen($content) < self::MIN_BYTES) {
-            return $response;
+            return;
         }
 
         $compressed = gzencode($content, 6);
 
         if ($compressed === false || strlen($compressed) >= strlen($content)) {
-            return $response;
+            return;
         }
 
         $response->setContent($compressed);
         $response->headers->set('Content-Encoding', 'gzip');
         $response->headers->set('Content-Length', (string) strlen($compressed));
         $this->addVaryHeader($response);
-
-        return $response;
     }
 
-    private function shouldCompress(Request $request, Response $response): bool
+    private function shouldCompress($request, Response $response): bool
     {
         if ($response instanceof StreamedResponse || $response instanceof BinaryFileResponse) {
             return false;
