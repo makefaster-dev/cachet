@@ -25,3 +25,7 @@ use Illuminate\Support\Facades\Route;
 /*Route::get('/', function () {
     return view('welcome');
 });*/
+
+Route::get('/vendor/cachethq/cachet/{path}', \App\Http\Controllers\VendorAssetController::class)
+    ->where('path', '.+')
+    ->name('cachet.vendor-asset');
