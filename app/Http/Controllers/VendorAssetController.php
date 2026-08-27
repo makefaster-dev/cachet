@@ -54,12 +54,6 @@ class VendorAssetController
 
         $headers = ['Content-Type' => $contentType];
 
-        // Vite build output is content-hashed, so it can be cached forever:
-        // any change to the source produces a new URL.
-        if (str_starts_with($path, 'build/assets/')) {
-            $headers['Cache-Control'] = 'public, max-age=31536000, immutable';
-        }
-
         if (in_array($contentType, self::PRECOMPRESSED_TYPES, true)) {
             $headers['Vary'] = 'Accept-Encoding';
 
