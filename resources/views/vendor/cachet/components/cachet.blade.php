@@ -33,7 +33,7 @@
 
         {{-- Load the interactivity bundle after first paint: the page is fully server-rendered and the bundle only powers optional widgets. --}}
         {{ \App\Support\PostPaintVite::render(['resources/css/cachet.css', 'resources/js/cachet.js'], 'vendor/cachethq/cachet/build') }}
-        @filamentStyles
+        {{-- @filamentStyles omitted: it only emits a render-blocking font stylesheet the status page never paints with. --}}
 
         @if($refresh_rate)
         <meta http-equiv="refresh" content="{{ $refresh_rate }}">
