@@ -32,8 +32,14 @@ class PostPaintVite
             $url = e(asset($buildDirectory.'/'.$chunk['file']));
 
             if (str_ends_with($chunk['file'], '.css')) {
-                $html .= '<link rel="preload" as="style" href="'.$url.'" />';
-                $html .= '<link rel="stylesheet" href="'.$url.'" />';
+                $css = file_get_contents(base_path('vendor/cachethq/core/public/build/'.$chunk['file']));
+
+                if ($css !== false) {
+                    $html .= '<style>'.$css.'</style>';
+                } else {
+                    $html .= '<link rel="preload" as="style" href="'.$url.'" />';
+                    $html .= '<link rel="stylesheet" href="'.$url.'" />';
+                }
 
                 continue;
             }
